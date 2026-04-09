@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-abstract",
+      "description": "Abstract technological background",
+      "imageUrl": "https://picsum.photos/seed/tech/1200/400",
+      "imageHint": "abstract tech"
+    },
+    {
+      "id": "user-avatar",
+      "description": "Professional user avatar",
+      "imageUrl": "https://picsum.photos/seed/user/200/200",
+      "imageHint": "user portrait"
+    }
+  ]
 }

@@ -1,0 +1,77 @@
+"use client"
+
+import { use } from "react"
+import { TOOLS } from "@/lib/tools-data"
+import { notFound } from "next/navigation"
+import { UnitConverter } from "@/components/tools/UnitConverter"
+import { AIEnhancer } from "@/components/tools/AIEnhancer"
+import { Button } from "@/components/ui/button"
+import { ChevronLeft, Star, History, Share2 } from "lucide-react"
+import Link from "next/link"
+
+export default function ToolPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params)
+  const tool = TOOLS.find(t => t.slug === slug)
+
+  if (!tool) return notFound()
+
+  const ToolComponent = () => {
+    switch (tool.slug) {
+      case 'unit-converter': return <UnitConverter />
+      case 'ai-enhancer': return <AIEnhancer />
+      // Add more cases as tools are implemented
+      default: return (
+        <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
+          <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
+            <tool.icon className="w-10 h-10 text-muted-foreground" />
+          </div>
+          <h2 className="text-2xl font-bold">{tool.name} is coming soon</h2>
+          <p className="text-muted-foreground max-w-md">Our team is working hard to bring this professional utility to SmartTools Pro. Stay tuned for updates!</p>
+          <Button asChild className="mt-4">
+            <Link href="/">Back to Dashboard</Link>
+          </Button>
+        </div>
+      )
+    }
+  }
+
+  return (
+    <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Button variant="outline" size="icon" asChild className="rounded-full shadow-sm">
+            <Link href="/">
+              <ChevronLeft className="w-4 h-4" />
+            </Link>
+          </Button>
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2">
+              <h1 className="text-3xl font-bold tracking-tight">{tool.name}</h1>
+              <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold uppercase">{tool.category}</span>
+            </div>
+            <p className="text-muted-foreground">{tool.description}</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" className="text-muted-foreground">
+            <History className="w-4 h-4 mr-2" />
+            History
+          </Button>
+          <Button variant="ghost" size="sm" className="text-muted-foreground">
+            <Share2 className="w-4 h-4 mr-2" />
+            Share
+          </Button>
+          <Button variant="outline" size="sm" className="border-yellow-200 text-yellow-600 hover:bg-yellow-50">
+            <Star className="w-4 h-4 mr-2" />
+            Add Favorite
+          </Button>
+        </div>
+      </div>
+
+      <div className="bg-card/50 rounded-2xl p-4 md:p-8 min-h-[400px]">
+        <ToolComponent />
+      </div>
+    </div>
+  )
+}
