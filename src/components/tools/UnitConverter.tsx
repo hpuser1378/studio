@@ -10,9 +10,23 @@ import { RefreshCw } from "lucide-react"
 type UnitType = 'length' | 'weight' | 'temp'
 
 const UNITS: Record<UnitType, { label: string, units: string[] }> = {
-  length: { label: 'Length', units: ['Meters', 'Kilometers', 'Miles', 'Feet'] },
+  length: { label: 'Length', units: ['Meters', 'Kilometers', 'Miles', 'Feet', 'Inches'] },
   weight: { label: 'Weight', units: ['Kilograms', 'Grams', 'Pounds', 'Ounces'] },
   temp: { label: 'Temperature', units: ['Celsius', 'Fahrenheit', 'Kelvin'] },
+}
+
+const FACTORS: Record<string, number> = {
+  // Length (Base: Meters)
+  Meters: 1,
+  Kilometers: 1000,
+  Miles: 1609.34,
+  Feet: 0.3048,
+  Inches: 0.0254,
+  // Weight (Base: Kilograms)
+  Kilograms: 1,
+  Grams: 0.001,
+  Pounds: 0.453592,
+  Ounces: 0.0283495,
 }
 
 export function UnitConverter() {
@@ -21,8 +35,26 @@ export function UnitConverter() {
   const [from, setFrom] = useState(UNITS.length.units[0])
   const [to, setTo] = useState(UNITS.length.units[1])
 
-  // Mock conversion logic
-  const result = (parseFloat(value) * 1.5).toFixed(2)
+  const convert = () => {
+    const val = parseFloat(value)
+    if (isNaN(val)) return "0"
+
+    if (type === 'temp') {
+      if (from === to) return val.toString()
+      let celsius = val
+      if (from === 'Fahrenheit') celsius = (val - 32) * 5/9
+      if (from === 'Kelvin') celsius = val - 273.15
+      
+      let result = celsius
+      if (to === 'Fahrenheit') result = (celsius * 9/5) + 32
+      if (to === 'Kelvin') result = celsius + 273.15
+      return result.toFixed(2)
+    }
+
+    const fromFactor = FACTORS[from]
+    const toFactor = FACTORS[to]
+    return ((val * fromFactor) / toFactor).toFixed(4)
+  }
 
   return (
     <Card className="max-w-2xl mx-auto shadow-lg border-primary/10">
@@ -56,31 +88,35 @@ export function UnitConverter() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label>From</Label>
-            <Select value={from} onValueChange={setFrom}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {UNITS[type].units.map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <Input type="number" value={value} onChange={(e) => setValue(e.target.value)} />
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>From</Label>
+              <Select value={from} onValueChange={setFrom}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {UNITS[type].units.map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <Input type="number" value={value} onChange={(e) => setValue(e.target.value)} placeholder="Enter value" />
           </div>
 
-          <div className="space-y-2">
-            <Label>To</Label>
-            <Select value={to} onValueChange={setTo}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {UNITS[type].units.map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <div className="h-10 flex items-center px-3 border rounded-md bg-muted font-bold text-primary">
-              {result} {to}
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>To</Label>
+              <Select value={to} onValueChange={setTo}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {UNITS[type].units.map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="h-10 flex items-center px-3 border rounded-md bg-muted font-bold text-primary truncate">
+              {convert()} {to}
             </div>
           </div>
         </div>

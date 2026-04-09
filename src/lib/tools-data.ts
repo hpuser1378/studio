@@ -1,6 +1,25 @@
-import { Calculator, RefreshCw, Type, Sparkles, Key, FileText, Code2, Image as ImageIcon, Ruler, Zap } from 'lucide-react';
+import { 
+  Calculator, 
+  RefreshCw, 
+  Type, 
+  Sparkles, 
+  Key, 
+  FileText, 
+  Code2, 
+  FileJson, 
+  Palette, 
+  Link as LinkIcon, 
+  FileCode, 
+  QrCode, 
+  Clock, 
+  Languages, 
+  CalendarDays, 
+  Dumbbell, 
+  Scaling as RatioIcon,
+  Ruler
+} from 'lucide-react';
 
-export type ToolCategory = 'General' | 'Text' | 'Conversion' | 'Developer' | 'Utility' | 'AI';
+export type ToolCategory = 'General' | 'Text' | 'Conversion' | 'Developer' | 'Utility' | 'AI' | 'Design';
 
 export interface Tool {
   id: string;
@@ -68,6 +87,86 @@ export const TOOLS: Tool[] = [
     category: 'Developer',
     slug: 'base64-tools',
   },
+  {
+    id: 'json-formatter',
+    name: 'JSON Beautifier',
+    description: 'Validate, format, and minify JSON data structures.',
+    icon: FileJson,
+    category: 'Developer',
+    slug: 'json-formatter',
+  },
+  {
+    id: 'color-converter',
+    name: 'Chroma Studio',
+    description: 'Convert between HEX, RGB, and HSL color formats.',
+    icon: Palette,
+    category: 'Design',
+    slug: 'color-converter',
+  },
+  {
+    id: 'url-tools',
+    name: 'URL Encoder',
+    description: 'Safe URL encoding and decoding for web addresses.',
+    icon: LinkIcon,
+    category: 'Developer',
+    slug: 'url-tools',
+  },
+  {
+    id: 'markdown-preview',
+    name: 'MarkDown Lab',
+    description: 'Real-time markdown editing and visual preview.',
+    icon: FileCode,
+    category: 'Text',
+    slug: 'markdown-preview',
+  },
+  {
+    id: 'qr-generator',
+    name: 'QR Master',
+    description: 'Generate custom QR codes for links and text instantly.',
+    icon: QrCode,
+    category: 'Utility',
+    slug: 'qr-generator',
+  },
+  {
+    id: 'stopwatch-timer',
+    name: 'Precision Timer',
+    description: 'High-accuracy stopwatch and countdown timer utility.',
+    icon: Clock,
+    category: 'Utility',
+    slug: 'timer',
+  },
+  {
+    id: 'lorem-ipsum',
+    name: 'Lorem Gen',
+    description: 'Professional placeholder text generation for designers.',
+    icon: Languages,
+    category: 'Text',
+    slug: 'lorem-ipsum',
+  },
+  {
+    id: 'age-calculator',
+    name: 'Chronos Age',
+    description: 'Calculate exact age and upcoming birthday details.',
+    icon: CalendarDays,
+    category: 'Utility',
+    slug: 'age-calculator',
+  },
+  {
+    id: 'bmi-calc',
+    name: 'Health BMI',
+    description: 'Quick Body Mass Index calculation for health tracking.',
+    icon: Dumbbell,
+    category: 'Utility',
+    slug: 'bmi-calculator',
+  },
+  {
+    id: 'aspect-ratio',
+    name: 'Ratio Pro',
+    description: 'Calculate consistent aspect ratios for design assets.',
+    icon: RatioIcon,
+    category: 'Design',
+    slug: 'aspect-ratio',
+  },
 ];
 
-export const CATEGORIES: ToolCategory[] = ['General', 'Text', 'Conversion', 'Developer', 'Utility', 'AI'];
+export const CATEGORIES: ToolCategory[] = ['General', 'Text', 'Conversion', 'Developer', 'Utility', 'AI', 'Design'];

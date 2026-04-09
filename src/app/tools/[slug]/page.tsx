@@ -5,6 +5,21 @@ import { TOOLS } from "@/lib/tools-data"
 import { notFound } from "next/navigation"
 import { UnitConverter } from "@/components/tools/UnitConverter"
 import { AIEnhancer } from "@/components/tools/AIEnhancer"
+import { Calculator } from "@/components/tools/Calculator"
+import { TextFormatter } from "@/components/tools/TextFormatter"
+import { PasswordGenerator } from "@/components/tools/PasswordGenerator"
+import { WordCounter } from "@/components/tools/WordCounter"
+import { Base64Tools } from "@/components/tools/Base64Tools"
+import { JsonFormatter } from "@/components/tools/JsonFormatter"
+import { ColorConverter } from "@/components/tools/ColorConverter"
+import { UrlTools } from "@/components/tools/UrlTools"
+import { MarkdownPreview } from "@/components/tools/MarkdownPreview"
+import { QrGenerator } from "@/components/tools/QrGenerator"
+import { Timer } from "@/components/tools/Timer"
+import { LoremIpsum } from "@/components/tools/LoremIpsum"
+import { AgeCalculator } from "@/components/tools/AgeCalculator"
+import { BmiCalculator } from "@/components/tools/BmiCalculator"
+import { AspectRatio } from "@/components/tools/AspectRatio"
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, Star, History, Share2 } from "lucide-react"
 import Link from "next/link"
@@ -19,7 +34,21 @@ export default function ToolPage({ params }: { params: Promise<{ slug: string }>
     switch (tool.slug) {
       case 'unit-converter': return <UnitConverter />
       case 'ai-enhancer': return <AIEnhancer />
-      // Add more cases as tools are implemented
+      case 'calculator': return <Calculator />
+      case 'text-formatter': return <TextFormatter />
+      case 'password-generator': return <PasswordGenerator />
+      case 'word-counter': return <WordCounter />
+      case 'base64-tools': return <Base64Tools />
+      case 'json-formatter': return <JsonFormatter />
+      case 'color-converter': return <ColorConverter />
+      case 'url-tools': return <UrlTools />
+      case 'markdown-preview': return <MarkdownPreview />
+      case 'qr-generator': return <QrGenerator />
+      case 'timer': return <Timer />
+      case 'lorem-ipsum': return <LoremIpsum />
+      case 'age-calculator': return <AgeCalculator />
+      case 'bmi-calculator': return <BmiCalculator />
+      case 'aspect-ratio': return <AspectRatio />
       default: return (
         <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
           <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
