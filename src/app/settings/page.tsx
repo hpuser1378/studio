@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useUser, useFirestore, useDoc } from "@/firebase"
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
 import { doc, updateDoc, serverTimestamp } from "firebase/firestore"
 import { sendPasswordResetEmail } from "firebase/auth"
 import { useAuth } from "@/firebase"
@@ -33,7 +33,11 @@ export default function SettingsPage() {
   const router = useRouter()
   const { toast } = useToast()
 
-  const userProfileRef = user ? doc(db, "user_profiles", user.uid) : null
+  // Properly memoize the document reference to prevent infinite loading loops
+  const userProfileRef = useMemoFirebase(() => {
+    return user ? doc(db, "user_profiles", user.uid) : null
+  }, [user, db])
+
   const { data: profile, isLoading: isProfileLoading } = useDoc(userProfileRef)
 
   const [username, setUsername] = useState("")
