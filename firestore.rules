@@ -1,0 +1,105 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * SmartTools Pro Security Rules
+     *
+     * Core Philosophy: This ruleset enforces a strict user-ownership model. Every piece of user-generated 
+     * or user-specific data is secured by verifying the requester's Firebase Authentication UID against 
+     * both the document path and denormalized internal fields.
+     *
+     * Data Structure: 
+     * - Top-level collections: /user_profiles (User settings), /tools (Global tool catalog).
+     * - Nested collections: /users/{userId}/favorite_tools and /users/{userId}/tool_usage_history.
+     *
+     * Key Security Decisions:
+     * - Ownership Enforcement: Users can only read, write, or list data within their own UID-based paths.
+     * - UID Consistency: The rules enforce that internal 'userId' or 'id' fields match the path-level UID 
+     *   during creation and remain immutable during updates.
+     * - Global Catalog: The 'tools' collection is read-only for all authenticated users but cannot 
+     *   be modified via the client.
+     * - Prototyping Mode: Data types and full schema shapes are not validated to allow for rapid 
+     *   front-end iteration, focusing purely on authorization.
+     *
+     * Denormalization for Authorization:
+     * To ensure high performance and avoid expensive get() calls, the userId is denormalized into 
+     * every user-specific document. Rules verify that 'request.resource.data.userId' matches the 
+     * authenticated user's UID.
+     */
+
+    // --- Helper Functions ---
+
+    /** Checks if the requester is signed in via Firebase Auth. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** Checks if the requester's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** Verifies ownership and ensures the document exists for state-changing operations. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for the UserProfile entity. Users manage their own profiles.
+     * @path /user_profiles/{userId}
+     * @allow User 'abc' to (create) a profile with ID 'abc' and id field 'abc'.
+     * @deny User 'abc' from (get) profile 'def'.
+     * @principle Ownership: Enforces that the document ID and internal ID field match the Auth UID.
+     */
+    match /user_profiles/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for the global Tool catalog.
+     * @path /tools/{toolId}
+     * @allow Any signed-in user to (list) tools.
+     * @deny Any user from (create) a tool via the client.
+     * @principle Public Read: Catalog is globally readable by members but read-only for security.
+     */
+    match /tools/{toolId} {
+      allow get, list: if isSignedIn();
+      // CRITICAL: Tools are managed by the system. No ownerId field is present in the Tool entity for client writes.
+      allow create, update, delete: if false; // TODO: Implement admin roles if client-side tool management is required.
+    }
+
+    /**
+     * @description Rules for tracking a user's favorite tools.
+     * @path /users/{userId}/favorite_tools/{favoriteToolId}
+     * @allow User 'abc' to (create) a favorite record under /users/abc/.
+     * @deny User 'abc' from (update) a record in /users/def/favorite_tools.
+     * @principle Relational Integrity: Enforces that the denormalized userId field matches the path.
+     */
+    match /users/{userId}/favorite_tools/{favoriteToolId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Rules for the ToolUsageHistory entity.
+     * @path /users/{userId}/tool_usage_history/{historyId}
+     * @allow User 'abc' to (list) their own usage history.
+     * @deny User 'abc' from (delete) history belonging to user 'def'.
+     * @principle Structural Segregation: Nested path ensures users cannot access other users' history.
+     */
+    match /users/{userId}/tool_usage_history/{historyId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}

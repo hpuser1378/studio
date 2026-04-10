@@ -1,0 +1,237 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's profile in the application, storing personalized settings and linking to user-specific data like favorites and history. Authentication is handled externally.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "The user's chosen username, primarily for display purposes and linking to an external authentication system."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, primarily for display and identification, linked to an external authentication system.",
+          "format": "email"
+        },
+        "themePreference": {
+          "type": "string",
+          "description": "The user's preference for the application theme (e.g., 'light', 'dark')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "themePreference",
+        "createdAt"
+      ]
+    },
+    "Tool": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Tool",
+      "type": "object",
+      "description": "Represents a specific tool available in the SmartTools Pro application, defining its core attributes.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Tool entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the tool (e.g., 'Unit Converter', 'Text Enhancer')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of what the tool does."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category the tool belongs to (e.g., 'Calculators', 'Converters', 'Text Tools', 'AI Tools')."
+        },
+        "iconIdentifier": {
+          "type": "string",
+          "description": "An identifier or path to the icon associated with this tool for UI display."
+        },
+        "isAIPowered": {
+          "type": "boolean",
+          "description": "Indicates whether the tool leverages AI capabilities."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the tool was added to the application's catalog.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "category",
+        "iconIdentifier",
+        "isAIPowered",
+        "createdAt"
+      ]
+    },
+    "FavoriteTool": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FavoriteTool",
+      "type": "object",
+      "description": "Records which tools a specific user has marked as a favorite, enabling quick access.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the FavoriteTool entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity indicating which user favorited the tool. (Relationship: UserProfile 1:N FavoriteTool)"
+        },
+        "toolId": {
+          "type": "string",
+          "description": "Reference to the Tool entity indicating which tool was favorited. (Relationship: Tool 1:N FavoriteTool)"
+        },
+        "favoritedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the tool was marked as a favorite.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "toolId",
+        "favoritedAt"
+      ]
+    },
+    "ToolUsageHistory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ToolUsageHistory",
+      "type": "object",
+      "description": "Keeps a record of when a user accessed or used a specific tool, for display in the usage history.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ToolUsageHistory entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity indicating which user used the tool. (Relationship: UserProfile 1:N ToolUsageHistory)"
+        },
+        "toolId": {
+          "type": "string",
+          "description": "Reference to the Tool entity indicating which tool was used. (Relationship: Tool 1:N ToolUsageHistory)"
+        },
+        "usedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the tool was used.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "toolId",
+        "usedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/user_profiles/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores individual user profiles. The document ID for each profile MUST be the user's Firebase Authentication UID. The 'id' field within the document MUST also match this UID. Access is restricted to the owner. This collection does not include denormalized authorization fields as the document ID itself serves as the primary authorization context.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique Firebase Authentication UID of the user, which also serves as the document ID for their profile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/tools/{toolId}",
+        "definition": {
+          "entityName": "Tool",
+          "schema": {
+            "$ref": "#/backend/entities/Tool"
+          },
+          "description": "A global collection containing all available SmartTools Pro tools. These documents are read-only for all authenticated users. No specific denormalized authorization fields are required as access is public for authenticated users.",
+          "params": [
+            {
+              "name": "toolId",
+              "description": "The unique identifier for a specific tool."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/favorite_tools/{favoriteToolId}",
+        "definition": {
+          "entityName": "FavoriteTool",
+          "schema": {
+            "$ref": "#/backend/entities/FavoriteTool"
+          },
+          "description": "Records tools a specific user has marked as favorite. The document includes a denormalized 'userId' field that MUST match the 'userId' from the path, ensuring authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique Firebase Authentication UID of the user who favorited the tool."
+            },
+            {
+              "name": "favoriteToolId",
+              "description": "The unique identifier for a specific favorited tool entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/tool_usage_history/{historyId}",
+        "definition": {
+          "entityName": "ToolUsageHistory",
+          "schema": {
+            "$ref": "#/backend/entities/ToolUsageHistory"
+          },
+          "description": "Keeps a record of when a user accessed or used a specific tool. The document includes a denormalized 'userId' field that MUST match the 'userId' from the path, ensuring authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique Firebase Authentication UID of the user whose tool usage is being recorded."
+            },
+            {
+              "name": "historyId",
+              "description": "The unique identifier for a specific tool usage history entry."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure for SmartTools Pro prioritizes security, scalability, and debuggability by adhering to the core design principles, especially Authorization Independence and Structural Segregation. \n\n**Authorization Independence:**\n1.  **User Profiles (`/user_profiles/{userId}`):** Each user's profile document ID will be their Firebase Authentication UID. The `id` field within the `UserProfile` document will also store this UID. This means that authorization rules can simply check `request.auth.uid == userId` without needing any `get()` operations, ensuring atomicity and independence.\n2.  **User-Specific Subcollections (`/users/{userId}/favorite_tools/{favoriteToolId}` and `/users/{userId}/tool_usage_history/{historyId}`):** For both `FavoriteTool` and `ToolUsageHistory`, the `userId` from the parent path (`/users/{userId}/`) is explicitly denormalized into the `userId` field within each document. This critical denormalization allows security rules to evaluate authorization using only `request.auth.uid == userId && resource.data.userId == userId` without ever performing `get()` operations on the `/user_profiles` collection or any other parent. This eliminates hierarchical authorization dependencies, making rules robust and simple to debug.\n\n**Structural Segregation and QAPs (Rules are not Filters):**\n1.  **Public/Global Data (`/tools/{toolId}`):** The `tools` collection stores all application tools, which are globally accessible and read-only for all authenticated users. This homogeneous security posture allows for straightforward security rules (e.g., `allow read: if request.auth != null;`) and enables efficient, secure `list` operations without requiring client-side filtering.\n2.  **Private User Data (`/user_profiles/{userId}`, `/users/{userId}/favorite_tools`, `/users/{userId}/tool_usage_history`):** User-specific data is strictly segregated under paths that include the `userId` wildcard. This path-based ownership (e.g., `request.auth.uid == userId`) ensures that `list` operations on these collections (or subcollections) are inherently secure. A user can only list documents within their own `/users/{userId}/` hierarchy, guaranteeing that the database only returns data the user is authorized to see, thus enforcing QAPs without requiring security rules to act as data filters."
+  }
+}
