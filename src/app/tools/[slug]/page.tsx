@@ -4,14 +4,58 @@ import { use } from "react"
 import { TOOLS } from "@/lib/tools-data"
 import { notFound } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { ChevronLeft, Star, History, Share2, Info } from "lucide-react"
+import { ChevronLeft, Star, History, Share2 } from "lucide-react"
 import Link from "next/link"
+
+// Tool Component Imports
+import { Calculator } from "@/components/tools/Calculator"
+import { ScientificCalculator } from "@/components/tools/ScientificCalculator"
+import { BmiCalculator } from "@/components/tools/BmiCalculator"
+import { LoanCalculator } from "@/components/tools/LoanCalculator"
+import { UnitConverter } from "@/components/tools/UnitConverter"
+import { CurrencyConverter } from "@/components/tools/CurrencyConverter"
+import { TemperatureConverter } from "@/components/tools/TemperatureConverter"
+import { TimezoneConverter } from "@/components/tools/TimezoneConverter"
+import { TextFormatter } from "@/components/tools/TextFormatter"
+import { WordCounter } from "@/components/tools/WordCounter"
+import { TextDiff } from "@/components/tools/TextDiff"
+import { QrGenerator } from "@/components/tools/QrGenerator"
+import { PasswordGenerator } from "@/components/tools/PasswordGenerator"
+import { Timer } from "@/components/tools/Timer"
+import { ImageResizer } from "@/components/tools/ImageResizer"
+import { ImageCropper } from "@/components/tools/ImageCropper"
+import { ColorExtractor } from "@/components/tools/ColorExtractor"
+import { ImageFilters } from "@/components/tools/ImageFilters"
 
 export default function ToolPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params)
   const tool = TOOLS.find(t => t.slug === slug)
 
   if (!tool) return notFound()
+
+  const renderTool = () => {
+    switch (slug) {
+      case 'basic-calculator': return <Calculator />
+      case 'scientific-calculator': return <ScientificCalculator />
+      case 'bmi-calculator': return <BmiCalculator />
+      case 'loan-calculator': return <LoanCalculator />
+      case 'unit-converter': return <UnitConverter />
+      case 'currency-converter': return <CurrencyConverter />
+      case 'temperature-converter': return <TemperatureConverter />
+      case 'timezone-converter': return <TimezoneConverter />
+      case 'case-converter': return <TextFormatter />
+      case 'word-counter': return <WordCounter />
+      case 'text-diff': return <TextDiff />
+      case 'qr-generator': return <QrGenerator />
+      case 'password-generator': return <PasswordGenerator />
+      case 'timer': return <Timer />
+      case 'image-resizer': return <ImageResizer />
+      case 'image-cropper': return <ImageCropper />
+      case 'color-extractor': return <ColorExtractor />
+      case 'image-filters': return <ImageFilters />
+      default: return null
+    }
+  }
 
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
@@ -47,17 +91,8 @@ export default function ToolPage({ params }: { params: Promise<{ slug: string }>
         </div>
       </div>
 
-      <div className="bg-card/50 rounded-2xl p-4 md:p-8 min-h-[400px] flex items-center justify-center">
-        <div className="flex flex-col items-center justify-center text-center space-y-4">
-          <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
-            <Info className="w-10 h-10 text-muted-foreground" />
-          </div>
-          <h2 className="text-2xl font-bold">Tool under maintenance</h2>
-          <p className="text-muted-foreground max-w-md">This tool is currently unavailable. Please check back later or explore other utilities on the dashboard.</p>
-          <Button asChild className="mt-4">
-            <Link href="/">Back to Dashboard</Link>
-          </Button>
-        </div>
+      <div className="bg-card/30 rounded-2xl p-4 md:p-8 min-h-[500px]">
+        {renderTool()}
       </div>
     </div>
   )
