@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast"
 import { 
   User, 
   Settings as SettingsIcon, 
-  ShieldLock, 
+  ShieldCheck, 
   Palette, 
   Loader2, 
   Save, 
@@ -131,7 +131,7 @@ export default function SettingsPage() {
             Appearance
           </TabsTrigger>
           <TabsTrigger value="security" className="flex items-center gap-2">
-            <ShieldLock className="w-4 h-4" />
+            <ShieldCheck className="w-4 h-4" />
             Security
           </TabsTrigger>
         </TabsList>
@@ -270,7 +270,7 @@ export default function SettingsPage() {
                     onClick={handlePasswordReset} 
                     disabled={resetLoading || user.isAnonymous}
                   >
-                    {resetLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ShieldLock className="w-4 h-4 mr-2" />}
+                    {resetLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
                     Reset Password
                   </Button>
                 </div>
